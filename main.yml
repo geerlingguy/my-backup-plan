@@ -12,15 +12,22 @@
         dest: /usr/local/bin
         remote_src: true
 
+    - name: Ensure the backup user has an SSH key.
+      ansible.builtin.user:
+        name: "{{ ansible_user }}"
+        generate_ssh_key: true
+        ssh_key_type: ed25519
+        ssh_key_file: .ssh/id_ed25519
+      register: backup_user
+
     - name: Disable IPv6 for now (solves some connectivity issues).
-      ansible.builtin.blockinfile:
-        path: /etc/sysctl.conf
-        block: |
+      ansible.builtin.copy:
+        dest: /etc/sysctl.d/99-disable-ipv6.conf
+        mode: '0644'
+        content: |
           net.ipv6.conf.all.disable_ipv6 = 1
           net.ipv6.conf.default.disable_ipv6 = 1
           net.ipv6.conf.lo.disable_ipv6 = 1
-        insertafter: EOF
-        state: present
 
   roles:
     - stefangweichinger.ansible_rclone
@@ -34,7 +41,7 @@
     - name: Copy backup scripts into place.
       ansible.builtin.copy:
         src: "{{ item }}"
-        dest: "/home/pi/{{ item }}"
+        dest: "/home/{{ ansible_user }}/{{ item }}"
         mode: 0755
       become: false
       loop:
@@ -52,7 +59,7 @@
         src: "//{{ cifs_server }}/{{ item }}"
         path: "/Volumes/{{ item }}"
         fstype: cifs
-        opts: 'uid=pi,mfsymlinks,username={{ cifs_username }},password={{ cifs_password }}'
+        opts: 'uid={{ ansible_user }},mfsymlinks,username={{ cifs_username }},password={{ cifs_password }}'
         state: mounted
       loop: "{{ cifs_volumes }}"
 
@@ -62,7 +69,7 @@
         minute: "0"
         hour: "3"
         weekday: "0"
-        job: /home/pi/backup.sh
+        job: /home/{{ ansible_user }}/backup.sh
         state: present
       become: false
 
@@ -72,6 +79,6 @@
         minute: "0"
         hour: "1"
         weekday: "0"
-        job: /home/pi/gickup.sh
+        job: /home/{{ ansible_user }}/gickup.sh
         state: present
       become: false
