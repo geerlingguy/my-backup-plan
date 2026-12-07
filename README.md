@@ -191,6 +191,10 @@ Caveats with Gickup:
   1. You can't currently have Gickup prune repos that were deleted in the GitHub account.
   2. Cloning large repos (multiple GB) will cause the OOM killer to kill the process if running on a lower-memory Pi.
 
+## `mount-check.sh` - Keep NAS shares mounted
+
+If the NAS reboots, the SMB mounts on the backup Pi can go missing or stale. The playbook installs [`mount-check.sh`](mount-check.sh) and runs it from root's crontab every 5 minutes. It remounts any CIFS volume from `/etc/fstab` that isn't responding, retrying with exponential backoff (30 seconds, doubling up to 30 minutes) so it doesn't hammer the NAS while it's coming back up. `flock` prevents overlapping runs while it's backing off.
+
 ## Retriving content from S3 Glacier Deep Archive
 
 **For individual file retrieval**, see: [Retrieving individual files from S3 Glacier Deep Archive using AWS CLI](https://www.jeffgeerling.com/blog/2021/retrieving-individual-files-s3-glacier-deep-archive-using-aws-cli)

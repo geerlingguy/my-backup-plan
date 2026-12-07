@@ -63,6 +63,19 @@
         state: mounted
       loop: "{{ cifs_volumes }}"
 
+    - name: Copy mount check script into place.
+      ansible.builtin.copy:
+        src: mount-check.sh
+        dest: /usr/local/bin/mount-check.sh
+        mode: 0755
+
+    - name: Add cron job to check mounts every 5 minutes.
+      ansible.builtin.cron:
+        name: Check SMB mounts.
+        minute: "*/5"
+        job: flock -n /run/mount-check.lock /usr/local/bin/mount-check.sh
+        state: present
+
     - name: Add cron job to run backup weekly, at 0300 on Sundays.
       ansible.builtin.cron:
         name: Run backup script.

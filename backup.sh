@@ -21,6 +21,14 @@ if ps -ef | grep -v grep | grep rclone ; then
   exit 0
 fi
 
+# Don't sync if a NAS share isn't mounted.
+for mount in /Volumes/Brachiosaur /Volumes/Media; do
+  if ! mountpoint -q "$mount"; then
+    echo "Error: $mount is not mounted." >&2
+    exit 1
+  fi
+done
+
 # Variables.
 rclone_remote=personal
 rclone_s3_bucket=jg-archive
