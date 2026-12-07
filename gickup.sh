@@ -46,4 +46,10 @@ if ! [ -x "$(command -v $GICKUP)" ]; then
   exit 1
 fi
 
+# Don't write to the SD card if the NAS share isn't mounted.
+if ! mountpoint -q /Volumes/Git-Backups; then
+  echo 'Error: /Volumes/Git-Backups is not mounted.' >&2
+  exit 1
+fi
+
 NO_COLOR=1 $GICKUP ~/.gickup.yml
