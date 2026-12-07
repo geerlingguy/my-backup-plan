@@ -46,4 +46,4 @@ if ! [ -x "$(command -v $GICKUP)" ]; then
   exit 1
 fi
 
-$GICKUP ~/.gickup.yml
+NO_COLOR=1 $GICKUP ~/.gickup.yml
